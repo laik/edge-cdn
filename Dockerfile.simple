@@ -1,0 +1,32 @@
+# Use Alpine Linux as base image
+FROM alpine:latest
+
+# Install dependencies
+RUN apk add --no-cache openssl-dev build-base
+
+# Set working directory
+WORKDIR /app
+
+# Copy source code
+COPY edge-proxy.c .
+
+# Build the application
+RUN gcc -O2 -Wall edge-proxy.c -o edge-proxy -lpthread -lcrypto
+
+# Create non-root user
+RUN adduser -D edgeproxy
+
+# Create cache directory
+RUN mkdir -p cache && chown -R edgeproxy:edgeproxy /app
+
+# Switch to non-root user
+USER edgeproxy
+
+# Expose port
+EXPOSE 8080
+
+# Volume for cache
+VOLUME ["/app/cache"]
+
+# Run the application
+CMD ["./edge-proxy", "0.0.0.0", "8080"]
